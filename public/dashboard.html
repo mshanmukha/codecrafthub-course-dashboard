@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeCraftHub</title>
+
+<style>
+body{
+font-family:Arial,Helvetica,sans-serif;
+background:#f5f7fa;
+padding:20px;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+color:#6d28d9;
+}
+
+form{
+margin-bottom:30px;
+}
+
+input,textarea,select{
+width:100%;
+padding:10px;
+margin-top:5px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+background:#7c3aed;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#6d28d9;
+}
+
+.course{
+border:1px solid #ddd;
+padding:15px;
+border-radius:6px;
+margin-bottom:15px;
+}
+
+.status{
+font-size:12px;
+padding:4px 10px;
+border-radius:20px;
+background:#ede9fe;
+}
+
+.actions{
+margin-top:10px;
+}
+
+.delete{
+background:#ef4444;
+}
+
+.edit{
+background:#f59e0b;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎓 CodeCraftHub</h1>
+
+<h2>Add New Course</h2>
+
+<form id="courseForm">
+
+<label>Course Name</label>
+<input type="text" id="name" required>
+
+<label>Description</label>
+<textarea id="description" required></textarea>
+
+<label>Target Date</label>
+<input type="date" id="target_date" required>
+
+<label>Status</label>
+<select id="status" required>
+<option value="Not Started">Not Started</option>
+<option value="In Progress">In Progress</option>
+<option value="Completed">Completed</option>
+</select>
+
+<button type="submit">Add Course</button>
+
+</form>
+
+<h2>Your Courses</h2>
+
+<div id="courses"></div>
+
+</div>
+
+<script>
+
+const API="http://localhost:5000/api/courses";
+
+let courses=[];
+
+async function loadCourses(){
+
+const res=await fetch(API);
+courses=await res.json();
+
+renderCourses();
+
+}
+
+function renderCourses(){
+
+const container=document.getElementById("courses");
+
+if(courses.length===0){
+container.innerHTML="<p>No courses yet</p>";
+return;
+}
+
+container.innerHTML=courses.map(c=>`
+
+<div class="course">
+
+<h3>${c.name}</h3>
+
+<p>${c.description}</p>
+
+<p class="status">${c.status}</p>
+
+<p>Target: ${c.target_date}</p>
+
+<div class="actions">
+
+<button class="edit" onclick="editCourse(${c.id})">Edit</button>
+
+<button class="delete" onclick="deleteCourse(${c.id})">Delete</button>
+
+</div>
+
+</div>
+
+`).join("");
+
+}
+
+document.getElementById("courseForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const course={
+
+name:document.getElementById("name").value,
+
+description:document.getElementById("description").value,
+
+target_date:document.getElementById("target_date").value,
+
+status:document.getElementById("status").value
+
+};
+
+await fetch(API,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(course)
+});
+
+e.target.reset();
+
+loadCourses();
+
+});
+
+async function deleteCourse(id){
+
+await fetch(`${API}/${id}`,{
+method:"DELETE"
+});
+
+loadCourses();
+
+}
+
+function editCourse(id){
+
+const course=courses.find(c=>c.id===id);
+
+const name=prompt("Course name",course.name);
+const description=prompt("Description",course.description);
+const target_date=prompt("Target date YYYY-MM-DD",course.target_date);
+const status=prompt("Status (Not Started / In Progress / Completed)",course.status);
+
+updateCourse(id,{name,description,target_date,status});
+
+}
+
+async function updateCourse(id,data){
+
+await fetch(`${API}/${id}`,{
+method:"PUT",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(data)
+});
+
+loadCourses();
+
+}
+
+loadCourses();
+
+</script>
+
+</body>
+</html>

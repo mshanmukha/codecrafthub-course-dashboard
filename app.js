@@ -22,6 +22,14 @@ const app = express();
 // Middleware to parse JSON bodies
 app.use(express.json());
 
+const cors = require("cors");
+app.use(cors());
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
+});
+
 // Path to the JSON data file (in the same directory as this script)
 const DATA_FILE = path.resolve(__dirname, 'courses.json');
 
@@ -272,7 +280,7 @@ app.delete('/api/courses/:id', async (req, res) => {
 
 // New: Stats endpoint
 // GET /api/courses/stats
-app.get('/stats', async (req, res) => {
+app.get('/api/courses/stats', async (req, res) => {
   try {
     const courses = await readCourses();
     // Initialize counters for each status
@@ -303,3 +311,7 @@ app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
   res.status(500).json({ error: 'Internal server error' });
 });
+
+
+
+
